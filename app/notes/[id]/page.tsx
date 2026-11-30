@@ -1,4 +1,4 @@
-
+import { Metadata } from 'next';
 import NoteDetailsClient from './NoteDetails.client';
 import { fetchNoteById } from '@/lib/api';
 import { QueryClient, HydrationBoundary, dehydrate} from '@tanstack/react-query';
@@ -6,8 +6,31 @@ import { QueryClient, HydrationBoundary, dehydrate} from '@tanstack/react-query'
 
 
 type NoteDetailsProps = {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>
 };
+
+  export async function generateMetadata({ params }: NoteDetailsProps): Promise<Metadata>{
+    const { id } = await params;
+    const note = await fetchNoteById(id);
+    return {
+      title: `Note: ${note.title}`,
+      description: note.content.slice(0, 30),
+      openGraph: {
+        title: `Note: ${note.title}`,
+        description: note.content.slice(0, 100),
+        url: `https://https://08-zustand-rho-blue.vercel.app/notes/${id}`,
+        images: [{
+          url: 'https://ac.goit.global/fullstack/react/notehub-og-meta.jpg',
+          width: 1200,
+          height: 630,
+          alt: note.title,
+        },],
+      },
+    }
+};
+    
+    
+
  async function NoteDetails({ params }: NoteDetailsProps) {
 	
 const { id } = await params;

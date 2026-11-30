@@ -1,9 +1,29 @@
+
+import { Metadata } from 'next';
 import { fetchNotes } from "@/lib/api";
 import NotesClient from "./Notes.client";
 import { QueryClient, HydrationBoundary, dehydrate } from '@tanstack/react-query';
  
 type NotesProps = {
   params: Promise<{ slug: string[] }>;
+}
+
+export async function generateMetadata({ params }: NotesProps): Promise<Metadata>{
+  const { slug } = await params;
+   const currentTag = slug.at(-1);
+   const tagFilter = !currentTag || currentTag === 'all' ? undefined : currentTag;
+
+  if (!tagFilter) {
+    return {
+      title: 'All Notes | NoteHub',
+      description: 'Browse, search, and filter all notes in NoteHub.',
+    };
+  }
+
+  return {
+    title: `${tagFilter} Notes | NoteHub`,
+description: `Browse and manage notes tagged with ${tagFilter} in NoteHub`,
+  }
 }
 
 async function Notes({params}: NotesProps) {

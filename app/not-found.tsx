@@ -1,5 +1,12 @@
 import css from './page.module.css';
+import { Metadata } from 'next';
 
+
+export const metadata: Metadata = {
+  title: "404 - Page not found | NoteHub",
+  description: "Sorry, the page you are looking for does not exist",
+  
+};
 const NotFound = () => {
     return (
         <div className={css.main}><h1 className={css.title}>404 - Page not found</h1>
