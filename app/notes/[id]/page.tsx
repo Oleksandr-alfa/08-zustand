@@ -18,7 +18,8 @@ type NoteDetailsProps = {
       openGraph: {
         title: `Note: ${note.title}`,
         description: note.content.slice(0, 100),
-        url: `https://https://08-zustand-rho-blue.vercel.app/notes/${id}`,
+        url: `https://08-zustand-rho-blue.vercel.app/notes/${id}`,
+        siteName: 'NoteHub',
         images: [{
           url: 'https://ac.goit.global/fullstack/react/notehub-og-meta.jpg',
           width: 1200,

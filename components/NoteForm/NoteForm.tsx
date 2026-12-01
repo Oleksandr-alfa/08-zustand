@@ -2,107 +2,82 @@
 
 import css from "./NoteForm.module.css";
 import { useId } from 'react';
-import { Formik, Form, Field, ErrorMessage, type FormikHelpers, } from 'formik';
-import * as Yup from 'yup';
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNote } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import {useNoteFormStore} from "@/lib/store/noteStore";
 
-
-interface NoteFormProps {
-  onClose: () => void;
-  
-}
-
-interface NoteFormValues{
-  title: string;
-  content: string;
-   tag: "Todo" | "Work" |"Personal" | "Meeting" | "Shopping",
-}
-
-const initialValues: NoteFormValues = {
-  title: '',
-  content: '',
-  tag: 'Todo',
- 
-};
-
-const validationSchema = Yup.object().shape({
-  title: Yup.string()
-  .min(3, "Name too short")
-  .max(50, "Name too long")
-    .required("Name is required"),
-  content: Yup.string()
-    .max(500, 'Message too long'),
-  tag: Yup.string()
-    .oneOf(["Todo", "Work", "Personal", "Meeting", "Shopping"] as const, "Invalid tag")
-    .required("Select tag")
-})
-
-
-function NoteForm({ onClose }: NoteFormProps) {
+function NoteForm() {
   const fieldId = useId();
-  
+  const router = useRouter();
   const queryClient = useQueryClient();
+    const { draft, setDraft, clearDraft } = useNoteFormStore();
 
-  const { mutate} = useMutation({
+  const { mutate } = useMutation({
     mutationFn: createNote,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
-        onClose();
+      clearDraft();
+      router.push("/notes/filter/all");
     }
-    })
-
+  });
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = event.target;
+    setDraft({...draft, [name]: value})
+  }
+     
    
   
    
 
-  const handleSubmit = (
-    values: NoteFormValues, 
-     actions: FormikHelpers<NoteFormValues>
-   ) => {
-    
-    mutate(values);
-    actions.resetForm()
-   
+  const handleSubmit = (formData: FormData) => {
+    const values = formData.get("title") && formData.get("content") && formData.get("tag") ? {
+      title: formData.get("title") as string,
+      content: formData.get("content") as string,
+      tag: formData.get("tag") as "Todo" | "Work" | "Personal" | "Meeting" | "Shopping"
+    } : undefined;
+
+    if (values) {
+      mutate(values);
+      // actions.resetForm()
+    }
   };
-  return (<Formik
-      initialValues={initialValues}
-      validationSchema={validationSchema}
-    onSubmit={handleSubmit}>
-    <Form className={css.form}>
+  return (
+    <form action={handleSubmit} className={css.form}>
   <fieldset className={css.formGroup}>
         <label htmlFor={`${fieldId}-title`}>Title</label>
-    <Field id={`${fieldId}-title`} type="text" name="title" className={css.input} />
-    <ErrorMessage name="title" component="span" className={css.error} />
+        <input id={`${fieldId}-title`} type="text" name="title" className={css.input} onChange={handleChange} defaultValue={draft.title} required/>
+    
   </fieldset>
 
   <fieldset className={css.formGroup}>
         <label htmlFor={`${fieldId}-content`}>Content</label>
-          <Field
-          as="textarea"
+          <textarea
       id={`${fieldId}-content`}
       name="content"
       rows={8}
-      className={css.textarea}
+          className={css.textarea}
+          onChange={handleChange}
+          defaultValue={draft.content}
     />
-    <ErrorMessage name="content" component="span" className={css.error} />
+    
   </fieldset>
 
   <fieldset className={css.formGroup}>
     <label htmlFor={`${fieldId}-tag`}>Tag</label>
-        <Field as="select" id={`${fieldId}-tag`} name="tag" className={css.select}>
+        <select id={`${fieldId}-tag`} name="tag" className={css.select} onChange={handleChange} defaultValue={draft.tag}>
           
       <option value="Todo">Todo</option>
       <option value="Work">Work</option>
       <option value="Personal">Personal</option>
       <option value="Meeting">Meeting</option>
       <option value="Shopping">Shopping</option>
-    </Field>
-    <ErrorMessage name="tag" component="span" className={css.error} />
+    </select>
+      
   </fieldset>
 
   <div className={css.actions}>
-        <button onClick={ onClose} type="button" className={css.cancelButton}>
+        <button onClick={ () => router.push("/notes/filter/all")} type="button" className={css.cancelButton}>
       Cancel
     </button>
         <button
@@ -113,9 +88,9 @@ function NoteForm({ onClose }: NoteFormProps) {
       Create note
     </button>
   </div>
-      </Form>
-    </Formik>
-  )
+      </form>)
+  
+  
 };
 
 export default NoteForm;
